@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 FROM scratch AS ui
-ADD web/ui/prolfquapb-web-0.1.3.tgz /ui/
+ADD web/ui/prolfquapb-web-0.1.4.tgz /ui/
 
 FROM rocker/r2u:noble@sha256:cba79a1ae43bc489581624a88d70944e33038b7997c6d58776fc41073c275360 AS runtime-deps
 ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1

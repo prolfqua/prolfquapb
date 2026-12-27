@@ -1,6 +1,6 @@
 # prolfquapb 0.0.1
 
-* The R image bundles the same portal-aware client as Julia. Each app keeps workspace links and downloads on its own server.
+* The R image bundles the same portal-aware client as Julia. Each app loads its own logos and keeps workspace links and downloads on its own server.
 
 * Compare log₂ fold changes and FDRs side by side for matched proteins or peptides in one contrast. Choose a pair when comparing three or more analyses.
 * Select a volcano point to locate its row or select a row to highlight its point. Table filters update the volcano.
