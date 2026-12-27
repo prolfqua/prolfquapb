@@ -16,7 +16,7 @@ Install the checkout of [apbCatalogR](https://github.com/anndata-omics-bridge/ap
 
 The [plumber2 server](web/server.R) serves the shared [prolfquapb-web](https://github.com/prolfqua/prolfquapb-web) TypeScript client and calls the same prolfquapb functions as the CLI. Install the R packages above, including prolfqua with `facade_schema()`, plus plumber2 (at least 0.2.0), jsonvalidate, later, openssl, processx and zip (at least 2.3.3). Install exploreDE for H5AD downloads.
 
-Keep the `prolfquapb-web` checkout alongside this repository and build the client with Node 22.12 or newer. Alternatively, unpack [the packaged release](web/ui/prolfquapb-web-0.1.0.tgz) and point `PROLFQUAPB_UI` at the absolute path to its `package/dist` directory. A packaged release runs without Node.
+Keep the `prolfquapb-web` checkout alongside this repository and build the client with Node 22.12 or newer. Alternatively, unpack [the packaged release](web/ui/prolfquapb-web-0.1.1.tgz) and point `PROLFQUAPB_UI` at the absolute path to its `package/dist` directory. A packaged release runs without Node.
 
 The example preparation step requires the [benchmark](https://github.com/prolfqua/prolfquabenchmark) checkout alongside this repository with converted APB data in `results/zenodo_benchmark/inputs`. Skip staging if the examples are already present. It replaces the staged inputs.
 

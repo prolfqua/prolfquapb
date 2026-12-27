@@ -1,5 +1,6 @@
 # prolfquapb 0.0.1
 
+* The bundled web app keeps displaying plots and result tables in open tabs after a server update replaces the previous web files.
 * The R server now calls `apb2 reformat` the first time you open an APB Studio benchmark. Cached results, staged examples and APB ZIP uploads work without the converter.
 * The browser now uses the shared prolfquapb-web client. The R server reports its available operations, file formats and normalization methods at `/prolfqua/api/capabilities`.
 * CPTAC study 6 can now use its native peptide and protein identifiers for normalization and analysis without a vendor rule.
