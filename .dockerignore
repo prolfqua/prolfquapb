@@ -12,13 +12,9 @@
 !tests/
 !tests/**
 !web/
-!web/package.json
-!web/package-lock.json
-!web/tsconfig.json
-!web/vite.config.ts
-!web/index.html
-!web/src/
-!web/src/**
+web/**
+!web/ui/
+!web/ui/prolfquapb-web-*.tgz
 !web/tests/
 !web/tests/**
 !web/inspect.R

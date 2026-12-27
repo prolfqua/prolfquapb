@@ -1,12 +1,6 @@
 # syntax=docker/dockerfile:1
-FROM node:22-bookworm-slim AS ui
-WORKDIR /ui
-COPY web/package*.json ./
-RUN npm ci
-COPY web/index.html web/tsconfig.json web/vite.config.ts ./
-COPY web/src src
-COPY web/tests tests
-RUN npm run build && ./node_modules/.bin/tsx --test tests/design.test.ts
+FROM scratch AS ui
+ADD web/ui/prolfquapb-web-0.1.0.tgz /ui/
 
 FROM rocker/r2u:noble@sha256:cba79a1ae43bc489581624a88d70944e33038b7997c6d58776fc41073c275360 AS runtime-deps
 ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
@@ -39,7 +33,7 @@ ENV UV_PYTHON_INSTALL_DIR=/opt/python
 RUN --mount=from=uv,source=/uv,target=/bin/uv \
     uv venv --python 3.13.9 /opt/studio && \
     uv pip install --no-cache --python /opt/studio/bin/python apb2==0.1.5 && \
-    /opt/studio/bin/python -c 'from apb2.api import read_parsed_levels, write_parsed_levels'
+    /opt/studio/bin/apb2 reformat --help
 
 FROM runtime-deps AS app
 ARG APBCATALOGR_REV=2822acf634cf179c00272e82aa947249ed6fc1f2
@@ -56,6 +50,7 @@ RUN cd /tmp && github=https://codeload.github.com && \
 
 WORKDIR /opt/prolfquapb
 RUN --mount=type=bind,source=.,target=/src,readonly \
+    test ! -e /src/web/workspaces && test ! -e /src/web/examples && \
     R CMD INSTALL --install-tests /src && \
     Rscript --vanilla -e 'testthat::test_package("prolfquapb", stop_on_failure = TRUE)' && \
     cd /src/web && Rscript --vanilla tests/server.R
@@ -64,9 +59,9 @@ COPY --from=studio /opt/studio /opt/studio
 ENV PATH="/opt/studio/bin:${PATH}" POLARS_MAX_THREADS=2
 COPY web/inspect.R web/server.R ./
 COPY web/server server
-COPY --from=ui /ui/dist dist
+COPY --from=ui /ui/package/dist dist
 RUN mkdir -p examples /data/store && chown 10001:10001 /data/store
-ENV PROLFQUAPB_HOST=0.0.0.0 PORT=8000 HOME=/tmp
+ENV PROLFQUAPB_UI=/opt/prolfquapb/dist PROLFQUAPB_HOST=0.0.0.0 PORT=8000 HOME=/tmp
 USER 10001:10001
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --start-interval=3s \

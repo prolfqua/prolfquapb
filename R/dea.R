@@ -145,10 +145,11 @@ run_dea <- function(
 .dea_input <- function(result, values, samples) {
   catalog <- .apb_catalog(result)
   level <- .input_level(result, values)
-  inferred <- .inferred(catalog$levels[[level]], level)
+  native <- .native_axis(result$levels[[level]], level)
+  inferred <- !native && .inferred(catalog$levels[[level]], level)
   lfq <- .read_measurements(result, catalog, level)
   data <- lfq$data_long()
-  if (.native_axis(result$levels[[level]], level)) {
+  if (native) {
     data$decoy <- startsWith(data$protein_Id, "REV__")
     data$contaminant <- startsWith(data$protein_Id, "CON__")
   }

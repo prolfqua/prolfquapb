@@ -62,6 +62,20 @@ test_that("benchmark primary axes keep their native protein and peptide identifi
   }
 })
 
+test_that("a native peptide benchmark needs no vendor rule for normalization", {
+  result <- apbCatalogR::read_parsed_levels(apb_test_result("maxquant_wide-peptide.parquet"))
+  axis <- result$levels$peptide
+  axis$uns$apb$parse <- NULL
+  axis$uns$apb$storage$var_key_columns <- "peptide_Id"
+  axis$var <- data.frame(peptide_Id = colnames(axis$X), protein_Id = c("P1", "P1", "P2"))
+  axis$X <- axis$X + 10
+  result$levels$peptide <- axis
+  samples <- data.frame(file = rownames(axis$X), name = c("s1", "s2"), group = c("a", "b"))
+  input <- .dea_input(result, "peptide", samples)
+  expect_identical(input$assignment, "vendor")
+  expect_equal(nrow(input$lfq$data_long()), 6L)
+})
+
 test_that("inferred groups use only assigned ions and preserve vendor axes", {
   result <- apbCatalogR::read_parsed_levels(apb_test_result("edge-inference.parquet"))
   catalog <- .apb_catalog(result)

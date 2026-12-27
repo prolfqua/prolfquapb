@@ -1,6 +1,7 @@
-"""Index public ProteoBench outputs, or transcode one selected MuData file using APB2."""
+"""Index public ProteoBench outputs or pass a validated result to APB2's converter."""
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -72,9 +73,8 @@ if __name__ == "__main__":
     if len(sys.argv) == 1:
         print(json.dumps(list(catalogue())))
     else:
-        from apb2.api import read_parsed_levels, write_parsed_levels
-
         source = (ROOT / sys.argv[1]).resolve(strict=True)
         if not source.is_relative_to(ROOT.resolve()) or source.name != "scored.h5mu":
             raise ValueError("Expected a published ProteoBench result")
-        write_parsed_levels(read_parsed_levels(source), Path(sys.argv[2]) / "result.parquet")
+        target = Path(sys.argv[2]) / "result.parquet"
+        os.execvp("apb2", ["apb2", "reformat", str(source), str(target)])

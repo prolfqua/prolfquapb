@@ -14,15 +14,16 @@ Install the checkout of [apbCatalogR](https://github.com/anndata-omics-bridge/ap
 
 ### Browser
 
-The [plumber2 server](web/server.R) serves the [TypeScript UI](web/src) and calls the same prolfquapb functions as the CLI. Install the R packages above, including prolfqua with `facade_schema()`, plus plumber2 (at least 0.2.0), jsonvalidate, later, openssl, processx and zip (at least 2.3.3). Install exploreDE for H5AD downloads.
+The [plumber2 server](web/server.R) serves the shared [prolfquapb-web](https://github.com/prolfqua/prolfquapb-web) TypeScript client and calls the same prolfquapb functions as the CLI. Install the R packages above, including prolfqua with `facade_schema()`, plus plumber2 (at least 0.2.0), jsonvalidate, later, openssl, processx and zip (at least 2.3.3). Install exploreDE for H5AD downloads.
 
-Build the UI with Node 20.19 or newer. The example preparation step requires the [benchmark](https://github.com/prolfqua/prolfquabenchmark) checkout alongside this repository with converted APB data in `results/zenodo_benchmark/inputs`.
+Keep the `prolfquapb-web` checkout alongside this repository and build the client with Node 22.12 or newer. Alternatively, unpack [the packaged release](web/ui/prolfquapb-web-0.1.0.tgz) and point `PROLFQUAPB_UI` at the absolute path to its `package/dist` directory. A packaged release runs without Node.
+
+The example preparation step requires the [benchmark](https://github.com/prolfqua/prolfquabenchmark) checkout alongside this repository with converted APB data in `results/zenodo_benchmark/inputs`. Skip staging if the examples are already present. It replaces the staged inputs.
 
 ```sh
+(cd ../prolfquapb-web && npm ci && npm run build)
 cd web
-npm ci
-npm run examples
-npm run build
+Rscript --vanilla examples.R  # initial staging only
 Rscript --vanilla server.R
 ```
 
@@ -37,7 +38,7 @@ The [example preparation script](web/examples.R) stages all 12 APB inputs from t
 
 IonStar uses the dilution field from the benchmark configuration. The examples start with the prolfquapb fit defaults. To reproduce the benchmark's normalization choose `robscale_lowcv`.
 
-For on-demand APB Studio inputs, mount the published `proteobench/proteobench_run/hdf5` directory read-only as `web/proteobench` (in Docker, `/opt/prolfquapb/proteobench`). The app reads the successful Studio reports on startup and checks their ion measurements and protein assignments against apbCatalogR. Search by instrument, software or submission ID. The first request runs APB2 to convert the existing MuData to APB Parquet and computes sample QC. The app reads the published `condition` values and sets A as the control. Later requests reuse the cached conversion under `.benchmarks` in the store. Workspace expiration leaves this cache in place. Outside Docker the Studio reader requires Python 3.13 with `apb2==0.1.5` on the server's path.
+For on-demand APB Studio inputs, mount the published `proteobench/proteobench_run/hdf5` directory read-only as `web/proteobench` (in Docker, `/opt/prolfquapb/proteobench`). The app reads the successful Studio reports on startup and checks their ion measurements and protein assignments against apbCatalogR. Search by instrument, software or submission ID. On first use, the Studio adapter calls `apb2 reformat scored.h5mu result.parquet`. prolfquapb reads the resulting APB Parquet, computes sample QC and sets condition A as the control. Later requests reuse the cached result under `.benchmarks` in the store. Workspace expiration leaves this cache in place. Outside Docker, put Python 3.13 and the `apb2` executable from `apb2==0.1.5` on the server's path. Staged examples and uploaded APB ZIPs need no conversion.
 
 **Overview** shows sample names, group and subject assignments and detected features per run. Edit sample labels or exclude runs here. The quality plots keep all original runs visible. PCA uses features observed in every run.
 
@@ -51,27 +52,27 @@ The checks use the same random subset of up to 1,000 input features across previ
 
 **Differential expression** uses the selected normalization and the model’s own missing-value handling. Choose controls and contrasts here, then run a named analysis, inspect results or compare fits. Download the APB ZIP to retain the complete analyses and their fitted designs, then upload that ZIP to reopen them. The upload and extracted APB size limits are each 2 GB.
 
-Run `npm test` after staging the examples. The HTTP tests check the catalogue and fit Q Exactive and IonStar on temporary copies, compare repeated analyses, export and restore a ZIP, and check that deleting one analysis leaves the other available.
+From [web](web), run `Rscript --vanilla tests/server.R` for server-side checks. The shared client loads `GET /prolfqua/api/capabilities` for API version 1, backend name and version, feature flags, normalization choices and annotation formats.
 
-For the mobile browser tests, run `npx playwright install chromium webkit` once, then `npm run build` and `npm run test:mobile` from [web](web). The tests use temporary workspaces and check benchmark taps, a failed request, retry and Back in both browsers.
+From the sibling `prolfquapb-web` directory, run `npm run test:api -- --backend r` after building the client and staging the examples. The HTTP tests fit Q Exactive and IonStar on temporary copies, compare analyses, export and restore a ZIP, and check that deleting one analysis leaves the other available. For Playwright, run `npx playwright install chromium webkit` once, then `npm run test:e2e -- --project='*-r'` to test desktop and mobile with R.
 
 ### Docker
 
 The [Docker workflow](.github/workflows/docker.yml) builds native Linux ARM64 and AMD64 images. Pull requests run the build and tests. On main, version tags and manual runs, CI publishes both architectures to GHCR under `sha-<full commit>`. A version tag also names the combined image. The workflow summary gives its digest. The [Dockerfile](Dockerfile) pins the three GitHub package revisions and labels the image with them.
 
-Node builds the UI. The running container uses R and listens on port 8000. Keep the examples outside the image. After staging them with `npm run examples` in [web](web), run the following from the repository root on Linux.
+The Dockerfile unpacks the pinned client archive under [web/ui](web/ui). To update it, run `npm pack --pack-destination ../prolfquapb/web/ui` from the client repository and update the Dockerfile to the new version. The running container uses R and listens on port 8000. Keep the examples outside the image. After staging them, run the following from the repository root on Linux.
 
 ```sh
 docker build -t prolfquapb:local .
 data=$(mktemp -d)
 mkdir "$data/store" "$data/tmp"
 docker run --rm --init --read-only --cap-drop ALL --user "$(id -u):$(id -g)" \
-  -p 127.0.0.1:8772:8000 -e HOME=/data/tmp -e TMPDIR=/data/tmp \
+  -p 127.0.0.1:8773:8000 -e HOME=/data/tmp -e TMPDIR=/data/tmp \
   -v "$data/store:/data/store" -v "$data/tmp:/data/tmp" \
   -v "$PWD/web/examples:/opt/prolfquapb/examples:ro" prolfquapb:local
 ```
 
-Open [the container locally](http://127.0.0.1:8772/prolfqua). Reuse the same `data` directory to reopen existing workspace links. In production, Caddy forwards the complete `/prolfqua` prefix. The service joins the portal network with no published host port. The host mounts `store`, `tmp` and read-only `examples` from `/scratch/webappstorage/prolfquapb`. Use `examples/index.json` and the corresponding staged folders, or an empty array for a Studio-only deployment. Keep the workspace directory private.
+Open [the container locally](http://127.0.0.1:8773/prolfqua). Reuse the same `data` directory to reopen existing workspace links. In production, Caddy forwards the complete `/prolfqua` prefix. The service joins the portal network with no published host port. The host mounts `store`, `tmp` and read-only `examples` from `/scratch/webappstorage/prolfquapb`. Use `examples/index.json` and the corresponding staged folders, or an empty array for a Studio-only deployment. Keep the workspace directory private.
 
 ### Command line
 

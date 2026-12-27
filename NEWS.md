@@ -1,5 +1,8 @@
 # prolfquapb 0.0.1
 
+* The R server now calls `apb2 reformat` the first time you open an APB Studio benchmark. Cached results, staged examples and APB ZIP uploads work without the converter.
+* The browser now uses the shared prolfquapb-web client. The R server reports its available operations, file formats and normalization methods at `/prolfqua/api/capabilities`.
+* CPTAC study 6 can now use its native peptide and protein identifiers for normalization and analysis without a vendor rule.
 * Analyze Studio results with Prozor assignments even when the vendor supplies no protein groups. See group counts, winning and subsumed proteins in the app and exports. Software protein values remain separate.
 * `LFQData_from_apb()` moves here from prolfquapp. Read an APB level into prolfqua by catalog key, with the same arguments and analysis record.
 * Start with the APB sample annotation and edit it in CSV, TSV or Excel. Omit runs to exclude them, then supply controls or named contrast expressions. Blank groups stop the analysis.

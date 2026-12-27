@@ -44,8 +44,10 @@ small_body <- function(request) {
 
 parse_body <- function(request) jsonlite::parse_json(rawToChar(small_body(request)))
 
+annotation_formats <- c("tsv", "csv", "xlsx")
+
 import_annotation <- function(request, ext) {
-  if (!ext %in% c("tsv", "csv", "xlsx")) {
+  if (!ext %in% annotation_formats) {
     fail(422L, "Expected a CSV, TSV or XLSX annotation.")
   }
   path <- tempfile(fileext = paste0(".", ext))
@@ -76,6 +78,10 @@ analysis_file <- function(request, response, root, name, field) {
 }
 
 make_api <- function(base, port) {
+  ui <- Sys.getenv("PROLFQUAPB_UI", "../../prolfquapb-web/dist")
+  if (!file.exists(file.path(ui, "index.html"))) {
+    stop("Build prolfquapb-web with npm run build or set PROLFQUAPB_UI to its dist directory.")
+  }
   queue <- fit_queue(base)
   methods <- method_catalog()
   app <- api(
@@ -84,7 +90,7 @@ make_api <- function(base, port) {
     port = port,
     max_request_size = size_limit
   )
-  api_statics(app, "/prolfqua/assets", "dist/assets")
+  api_statics(app, "/prolfqua/assets", file.path(ui, "assets"))
   route <- function(verb, path, handler, idle = FALSE) {
     force(handler)
     force(idle)
@@ -129,7 +135,16 @@ make_api <- function(base, port) {
     verb(app, paste0("/prolfqua", path), serve, serializers = NULL, parsers = NULL)
   }
 
-  route(api_get, "", function(req, res, ...) send_file(res, "dist/index.html"))
+  route(api_get, "", function(req, res, ...) send_file(res, file.path(ui, "index.html")))
+  capabilities <- list(
+    apiVersion = 1L,
+    backend = "r",
+    version = as.character(utils::packageVersion("prolfquapb")),
+    normalizations = as.list(normalizations),
+    annotationFormats = as.list(annotation_formats),
+    features = list(annotation = TRUE, normalization = TRUE, dea = TRUE, export = TRUE, upload = TRUE)
+  )
+  route(api_get, "/api/capabilities", function(req, res, ...) reply(res, capabilities))
   index <- example_index()
   catalogue <- lapply(index, function(entry) {
     entry$studio <- !is.null(entry$studio)
