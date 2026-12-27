@@ -1,5 +1,8 @@
 # prolfquapb 0.0.1
 
+* Compare log₂ fold changes and FDRs side by side for matched proteins or peptides in one contrast. Choose a pair when comparing three or more analyses.
+* Select a volcano point to locate its row or select a row to highlight its point. Table filters update the volcano.
+* The normalization heatmap shows up to 500 features ranked by raw CV. It clusters the normalized rows and samples, with a sample dendrogram and group colors above the matrix.
 * The bundled web app keeps displaying plots and result tables in open tabs after a server update replaces the previous web files.
 * The R server now calls `apb2 reformat` the first time you open an APB Studio benchmark. Cached results, staged examples and APB ZIP uploads work without the converter.
 * The browser now uses the shared prolfquapb-web client. The R server reports its available operations, file formats and normalization methods at `/prolfqua/api/capabilities`.

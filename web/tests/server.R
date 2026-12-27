@@ -83,7 +83,7 @@ test_that("sample filling uses each column's own first percentile and leaves the
   filled <- sample_fill(x)
   expect_equal(filled[!is.na(x)], x[!is.na(x)])
   expect_equal(as.numeric(filled[is.na(x)]), c(1.04, 2.1))
-  views <- sample_views(x)
+  views <- sample_views(x, x)
   expect_equal(sum(is.na(x)), 2)
   expect_equal(views$missing, c(1, 1, 0))
   expect_equal(sum(is.na(views$observed)), 2)
@@ -92,6 +92,30 @@ test_that("sample filling uses each column's own first percentile and leaves the
   expect_equal(views$filledPca$features, 3)
   expected <- t(scale(t(x[unlist(views$features), ])))
   expect_equal(as.vector(views$observed), as.vector(round(expected, 3)))
+})
+
+test_that("abundance orders rows and shows a complete-linkage sample tree on row z-scores", {
+  x <- rbind(a = c(1, 5, NA, NA), b = c(NA, NA, 4, 7), c = c(1, 3, 9, 4), d = c(4, 2, 1, 8))
+  views <- sample_views(x, 2^x)
+  ids <- unlist(views$features)
+  row_ref <- hclust(dist(t(scale(t(sample_fill(x)[ids, ])))))
+  expect_true(views$rowsFilled)
+  expect_equal(unlist(views$rowOrder), row_ref$order)
+  ref <- hclust(dist(scale(t(x[ids, ]))), method = "complete")
+  expect_false(views$columnTree$filled)
+  expect_equal(views$columnTree$order, ref$order)
+  expect_equal(views$columnTree$merge, ref$merge)
+  expect_equal(unlist(views$columnTree$height), ref$height)
+})
+
+test_that("heatmap keeps the top 500 by observed raw CV before scaling transformed values", {
+  raw <- rbind(c(10000, 12000, 11000), c(1, 5, NA), cbind(1, 2, 3:501), c(1, NA, NA))
+  rownames(raw) <- paste0("f", seq_len(nrow(raw)))
+  views <- sample_views(log2(raw), raw)
+  expect_length(views$features, 500)
+  expect_setequal(unlist(views$features), rownames(raw)[2:501])
+  expect_equal(views$features[[1]], "f501")
+  expect_equal(views$observed[1, ], unname(round(as.numeric(scale(log2(raw[501, ]))), 3)))
 })
 
 test_that("variability uses measured replicates and the sample standard deviation", {

@@ -59,20 +59,38 @@ sample_fill <- function(x) {
   x
 }
 
-# Choose rows once from the observed values and keep the same order in both displays.
-sample_views <- function(x) {
+# Use the vignette's complete linkage on Euclidean distances. A pair without
+# shared measurements makes dist() undefined, so use the filled matrix for that axis.
+abundance_tree <- function(observed, imputed) {
+  if (nrow(observed) < 2L || ncol(observed) == 0L) {
+    return(NULL)
+  }
+  distance <- stats::dist(observed)
+  filled <- any(!is.finite(distance))
+  if (filled) {
+    distance <- stats::dist(imputed)
+  }
+  fit <- stats::hclust(distance, method = "complete")
+  list(order = fit$order, merge = fit$merge, height = as.list(fit$height), filled = filled)
+}
+
+# Rank on the raw scale, then cluster the normalized row z-scores once for both views.
+sample_views <- function(x, raw) {
   filled <- sample_fill(x)
-  sd <- row_sd(x)
-  ids <- head(order(sd, decreasing = TRUE, na.last = NA), 100)
-  ids <- ids[sd[ids] > 0]
+  cv <- row_sd(raw) / rowMeans(raw, na.rm = TRUE)
+  eligible <- which(is.finite(cv) & cv > 0 & row_sd(x) > 0)
+  ids <- head(eligible[order(cv[eligible], decreasing = TRUE)], 500L)
   z <- function(y) t(scale(t(y[ids, , drop = FALSE])))
   observed <- z(x)
   imputed <- z(filled)
-  row_order <- if (length(ids) > 1) stats::hclust(stats::dist(imputed))$order else seq_along(ids)
+  rows <- abundance_tree(observed, imputed)
   list(
-    features = as.list(rownames(x)[ids[row_order]]),
-    observed = unname(round(observed[row_order, , drop = FALSE], 3)),
-    imputed = unname(round(imputed[row_order, , drop = FALSE], 3)),
+    features = as.list(rownames(x)[ids]),
+    observed = unname(round(observed, 3)),
+    imputed = unname(round(imputed, 3)),
+    rowOrder = as.list(if (is.null(rows)) seq_along(ids) else rows$order),
+    rowsFilled = isTRUE(rows$filled),
+    columnTree = abundance_tree(t(observed), t(imputed)),
     pca = sample_pca(x),
     filledPca = sample_pca(filled),
     missing = unname(colSums(is.na(x)))
@@ -131,7 +149,7 @@ normalization_preview <- function(root, request) {
     meanAfter = after,
     trendBefore = smooth_sd(before),
     trendAfter = smooth_sd(after),
-    views = sample_views(x),
+    views = sample_views(x, raw),
     check = check_normalization(norm, samples$group, request$calibration)
   )
 }
