@@ -1,5 +1,7 @@
 # prolfquapb 0.0.1
 
+* The R image bundles the same portal-aware client as Julia. Each app keeps workspace links and downloads on its own server.
+
 * Compare log₂ fold changes and FDRs side by side for matched proteins or peptides in one contrast. Choose a pair when comparing three or more analyses.
 * Select a volcano point to locate its row or select a row to highlight its point. Table filters update the volcano.
 * The normalization heatmap shows up to 500 features ranked by raw CV. It clusters the normalized rows and samples, with a sample dendrogram and group colors above the matrix.
