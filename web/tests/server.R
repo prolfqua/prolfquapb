@@ -173,3 +173,37 @@ test_that("the Studio catalogue requires reviewed ion measurements and protein a
   rule$pattern <- "unknown"
   expect_false(compatible_ions(rule, available, evidence))
 })
+
+source("server/analysis.R")
+
+test_that("model input comes from the loaded facade even when its name suggests otherwise", {
+  prolfqua::register_facade("child_pair", "ContrastsROPECANestedFacade", "nested", label = "Child pairs")
+  prolfqua::register_facade("special", "ContrastsLMFacade", "aggregated", standard_contrasts = FALSE)
+  prolfqua::register_facade("special_design", "ContrastsLMFacade", "aggregated", needs_saint_annotation = TRUE)
+  methods <- method_catalog()
+  expect_identical(methods$child_pair$label, "Child pairs")
+  expect_false(any(c("special", "special_design") %in% names(methods)))
+  info <- list(levels = list(peptidoform_ion = 3L), inference = list())
+  modes <- input_modes(info, methods["child_pair"])
+  expect_length(modes, 1L)
+  expect_identical(modes[[1]]$defaultMethod, "child_pair")
+  expect_identical(modes[[1]]$label, "Prozor groups · nested model")
+  expect_length(input_modes(list(levels = list(protein = 3L)), methods["child_pair"]), 0L)
+
+  root <- withr::local_tempdir()
+  samples <- list(list(file = "a", group = "A"), list(file = "b", group = "B"))
+  save_json(info, file.path(root, "info.json"))
+  save_json(samples, file.path(root, "original.json"))
+  request <- list(
+    samples = samples,
+    contrasts = list(list(name = "diff", expression = "G_B - G_A")),
+    settings = list(level = "protein", values = "peptide", normalization = "vsn", method = list(name = "child_pair"))
+  )
+  expect_identical(validate_fit(request, root, methods), request)
+  request$settings$level <- "peptide"
+  expect_error(validate_fit(request, root, methods), "unavailable")
+  request$settings$method <- list(name = "lm", weights = NULL)
+  expect_identical(validate_fit(request, root, methods), request)
+  request$settings$values <- request$settings$level <- "protein"
+  expect_error(validate_fit(request, root, methods), "unavailable")
+})

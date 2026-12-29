@@ -16,7 +16,7 @@ Install the checkout of [apbCatalogR](https://github.com/anndata-omics-bridge/ap
 
 The [plumber2 server](web/server.R) serves the shared [prolfquapb-web](https://github.com/prolfqua/prolfquapb-web) TypeScript client and calls the same prolfquapb functions as the CLI. Install the R packages above, including prolfqua with `list_normalization_methods()` and [prolfquanormalization](https://github.com/prolfqua/prolfquanormalization) (run `make install` in each checkout), plus plumber2 (at least 0.2.0), jsonvalidate, later, openssl, processx and zip (at least 2.3.3). Install exploreDE for H5AD downloads.
 
-Keep the `prolfquapb-web` checkout alongside this repository and build the client with Node 22.12 or newer. Alternatively, unpack [the packaged release](web/ui/prolfquapb-web-0.1.6.tgz) and point `PROLFQUAPB_UI` at the absolute path to its `package/dist` directory. A packaged release runs without Node.
+Keep the `prolfquapb-web` checkout alongside this repository and build the client with Node 22.12 or newer. Alternatively, unpack [the packaged release](web/ui/prolfquapb-web-0.1.7.tgz) and point `PROLFQUAPB_UI` at the absolute path to its `package/dist` directory. A packaged release runs without Node.
 
 The example preparation step requires the [benchmark](https://github.com/prolfqua/prolfquabenchmark) checkout alongside this repository with converted APB data in `results/zenodo_benchmark/inputs`. Skip staging if the examples are already present. It replaces the staged inputs.
 
@@ -51,6 +51,8 @@ For on-demand APB Studio inputs, mount the published `proteobench/proteobench_ru
 The checks use the same random subset of up to 1,000 input features across previews. The group share of variance is pooled over estimable fits. The optional null-split check uses limma on up to ten distinct splits within groups. It summarizes the fraction of p-values below 0.05, the largest number of FDR hits below 0.05, and the median KS distance from uniform. This checks calibration for limma on those inputs. Editing the samples or switching between peptide and software protein measurements clears the previews.
 
 **Differential expression** uses the selected normalization and the model’s own missing-value handling. Choose controls and contrasts here, then run a named analysis, inspect results or compare fits. Download the APB ZIP to retain the complete analyses and their fitted designs, then upload that ZIP to reopen them. The upload and extracted APB size limits are each 2 GB.
+
+The server builds `GET /prolfqua/api/methods` from `prolfqua::list_facades()` when it starts. Each workspace supplies the compatible `inputModes` and their defaults. To add a model, register it with `prolfqua::register_facade()` in the provider package's `.onLoad`, specify its `package` and load the provider before starting the app. The worker loads the provider named by the server. Models that require SAINT annotation or declare `standard_contrasts = FALSE` stay out of this workflow.
 
 From [web](web), run `Rscript --vanilla tests/server.R` for server-side checks. The shared client loads `GET /prolfqua/api/capabilities` for API version 1, backend name and version, feature flags, normalization choices and annotation formats.
 

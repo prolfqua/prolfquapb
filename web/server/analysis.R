@@ -78,12 +78,51 @@ comparison <- function(root, analyses) {
 }
 
 method_catalog <- function() {
-  facades <- prolfqua::list_facades()
-  ids <- names(facades)
+  facades <- Filter(function(x) x$standard_contrasts && !x$needs_saint_annotation, prolfqua::list_facades())
+  ids <- sort(names(facades), method = "radix")
   stats::setNames(
     lapply(ids, function(id) {
-      list(name = id, needs = facades[[id]]$needs, schema = prolfqua::facade_schema(id))
+      entry <- facades[[id]]
+      list(
+        name = id,
+        label = entry$label,
+        description = entry$description,
+        package = entry$package,
+        needs = entry$needs,
+        needs_log = entry$needs_log,
+        schema = prolfqua::facade_schema(id)
+      )
     }),
     ids
+  )
+}
+
+input_modes <- function(info, methods) {
+  mode <- function(id, label, level, values, needs = "aggregated") {
+    ids <- names(Filter(function(x) x$needs == needs, methods))
+    if (!length(ids)) {
+      return(NULL)
+    }
+    preferred <- if (needs == "nested") "ropeca_nested" else "lm_impute"
+    list(
+      id = id,
+      label = label,
+      level = level,
+      values = values,
+      methods = as.list(ids),
+      defaultMethod = if (preferred %in% ids) preferred else ids[[1L]]
+    )
+  }
+  levels <- names(info$levels)
+  protein <- if (is.null(info$inference)) "Proteins" else "Prozor groups"
+  peptides <- any(c("peptide", "peptidoform_ion") %in% levels)
+  Filter(
+    Negate(is.null),
+    list(
+      if (peptides) mode("aggregate", paste(protein, "· median polish"), "protein", "peptide"),
+      if (peptides) mode("nested", paste(protein, "· nested model"), "protein", "peptide", "nested"),
+      if (peptides) mode("peptide", "Peptides", "peptide", "peptide"),
+      if ("protein" %in% levels) mode("software", "Proteins · software values", "protein", "protein")
+    )
   )
 }

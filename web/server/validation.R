@@ -92,22 +92,26 @@ validate_fit <- function(input, root, methods) {
   if (
     !setequal(names(settings), c("level", "values", "normalization", "method")) ||
       anyDuplicated(names(settings)) ||
-      !settings$level %in% c("peptide", "protein") ||
-      !settings$values %in% c("peptide", "protein") ||
+      !is.character(settings$normalization) ||
+      length(settings$normalization) != 1L ||
       !settings$normalization %in% normalizations
   ) {
     stop("Unknown analysis setting.")
   }
   method <- settings$method
+  if (!is.list(method) || anyDuplicated(names(method)) || !is.character(method$name) || length(method$name) != 1L) {
+    stop("Invalid method settings.")
+  }
   entry <- methods[[method$name]]
   if (is.null(entry)) {
     stop("Unknown method.")
   }
-  if (entry$needs == "nested" && (settings$level != "protein" || settings$values != "peptide")) {
-    stop("Nested models need peptide values and protein output.")
+  modes <- input_modes(jsonlite::read_json(file.path(root, "info.json")), methods)
+  compatible <- function(mode) {
+    identical(mode$level, settings$level) && identical(mode$values, settings$values) && method$name %in% mode$methods
   }
-  if (settings$level == "peptide" && settings$values != "peptide") {
-    stop("Peptide analysis requires peptide values.")
+  if (!any(vapply(modes, compatible, logical(1)))) {
+    stop("Method unavailable for this report and input.")
   }
   schema <- jsonlite::toJSON(entry$schema, auto_unbox = TRUE, null = "null")
   options <- jsonlite::toJSON(method, auto_unbox = TRUE, null = "null")

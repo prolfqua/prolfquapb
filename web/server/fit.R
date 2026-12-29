@@ -7,6 +7,8 @@ source("server/analysis.R")
 args <- commandArgs(TRUE)
 root <- args[1]
 name <- args[2]
+# Only the server's registry supplies this package name. Its .onLoad registers the facade in this worker.
+invisible(loadNamespace(args[[3L]]))
 path <- file.path(root, "result.parquet")
 job <- file.path(root, "jobs", name)
 

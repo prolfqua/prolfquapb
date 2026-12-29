@@ -1,5 +1,7 @@
 # prolfquapb 0.0.1
 
+* The web app lists compatible report inputs and registered models for each workspace. New models can supply descriptions and typed settings. Analysis workers load the provider registered by the server.
+
 * The web app discovers normalization choices from the loaded prolfqua methods and displays labels from the normalization catalogue.
 
 * The web app now offers TIC, median scaling, PQN, RLR, RlrMA and LoessF for normalization previews and differential expression. VSN remains the default.

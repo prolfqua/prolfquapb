@@ -12,8 +12,9 @@ job_states <- function(root) {
   lapply(file.path(jobs, "state.json"), jsonlite::read_json)
 }
 
-describe <- function(root) {
-  c(jsonlite::read_json(file.path(root, "info.json")), list(id = basename(root), jobs = job_states(root)))
+describe <- function(root, methods) {
+  info <- jsonlite::read_json(file.path(root, "info.json"))
+  c(info, list(id = basename(root), jobs = job_states(root), inputModes = input_modes(info, methods)))
 }
 
 workspace_ids <- function(base) {
@@ -59,7 +60,7 @@ fit_queue <- function(base) {
       write_state(state, job)
       process <<- processx::process$new(
         file.path(R.home("bin"), "Rscript"),
-        c("--vanilla", current$script, current$root, job$name),
+        c("--vanilla", current$script, current$root, job$name, current$provider),
         stdout = log,
         stderr = "2>&1",
         supervise = TRUE
@@ -83,7 +84,7 @@ fit_queue <- function(base) {
     if (length(jobs)) later::later(advance, 0)
   }
 
-  submit <- function(root, name, input, preview = FALSE) {
+  submit <- function(root, name, input, preview = FALSE, provider = NULL) {
     folder <- if (preview) file.path(root, "preview") else file.path(root, "jobs", name)
     if (preview) {
       unlink(folder, recursive = TRUE)
@@ -95,7 +96,7 @@ fit_queue <- function(base) {
     save_json(input, file.path(folder, "request.json"))
     write_state(file.path(folder, "state.json"), job)
     script <- if (preview) "server/preview.R" else "server/fit.R"
-    jobs[[length(jobs) + 1L]] <<- list(root = root, folder = folder, script = script)
+    jobs[[length(jobs) + 1L]] <<- list(root = root, folder = folder, script = script, provider = provider)
     if (length(jobs) == 1L) {
       later::later(advance, 0)
     }
@@ -110,7 +111,7 @@ fit_queue <- function(base) {
   list(busy = busy, submit = submit)
 }
 
-create_workspace <- function(base, example, request, index) {
+create_workspace <- function(base, example, request, index, methods) {
   id <- token()
   temp <- file.path(base, paste0(".", id))
   root <- file.path(base, id)
@@ -144,5 +145,5 @@ create_workspace <- function(base, example, request, index) {
   if (!file.rename(temp, root)) {
     stop("Cannot save workspace.")
   }
-  describe(root)
+  describe(root, methods)
 }

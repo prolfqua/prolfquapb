@@ -161,13 +161,13 @@ make_api <- function(base, port) {
   })
   route(api_get, "/api/methods", function(req, res, ...) reply(res, unname(methods)))
   route(api_post, "/api/workspaces", function(req, res, ...) {
-    reply(res, create_workspace(base, req$query$example, req, index), 201L)
+    reply(res, create_workspace(base, req$query$example, req, index, methods), 201L)
   })
 
   workspace <- function(verb, suffix, handler, idle = FALSE) {
     route(verb, paste0("/api/workspaces/<id>", suffix), handler, idle)
   }
-  workspace(api_get, "", function(req, res, root, ...) reply(res, describe(root)))
+  workspace(api_get, "", function(req, res, root, ...) reply(res, describe(root, methods)))
   workspace(
     api_delete,
     "",
@@ -235,7 +235,8 @@ make_api <- function(base, port) {
     "/dea/<name>",
     function(req, res, root, params) {
       input <- validate_fit(parse_body(req), root, methods)
-      reply(res, queue$submit(root, params$name, input), 202L)
+      provider <- methods[[input$settings$method$name]]$package
+      reply(res, queue$submit(root, params$name, input, provider = provider), 202L)
     },
     idle = TRUE
   )
