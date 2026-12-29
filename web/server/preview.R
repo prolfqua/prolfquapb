@@ -1,5 +1,6 @@
 # A preview never writes to the APB directory or to the analysis list.
 suppressPackageStartupMessages(library(prolfquapb))
+library(prolfquanormalization)
 source("inspect.R")
 source("server/normalization.R")
 root <- commandArgs(TRUE)[1]

@@ -15,6 +15,7 @@ Encoding: UTF-8
 Remotes:
     anndata-omics-bridge/apbCatalogR,
     fgcz/prolfqua@main,
+    prolfqua/prolfquanormalization,
     fgcz/exploreDE
 Imports:
     apbCatalogR (>= 0.99.6),
@@ -39,6 +40,7 @@ Suggests:
     openssl,
     plumber2 (>= 0.2.0),
     processx,
+    prolfquanormalization (>= 0.1.0),
     rcmdcheck,
     roxygen2,
     testthat (>= 3.0.0),

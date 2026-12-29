@@ -1,5 +1,6 @@
 # Each fit runs in its own R process with the submitted annotation and settings.
 suppressPackageStartupMessages(library(prolfquapb))
+library(prolfquanormalization)
 source("inspect.R")
 source("server/analysis.R")
 

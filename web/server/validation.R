@@ -48,7 +48,7 @@ validate_contrasts <- function(contrasts) {
   }
 }
 
-normalizations <- c("vsn", "robscale", "robscale_lowcv", "log2")
+normalizations <- c("vsn", "robscale", "robscale_lowcv", "log2", "tic", "median", "pqn", "rlr", "rlrma", "loessf")
 
 validate_preview <- function(input, root) {
   validate_samples(input$samples, root)
