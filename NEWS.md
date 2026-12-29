@@ -1,5 +1,7 @@
 # prolfquapb 0.0.1
 
+* The web app discovers normalization choices from the loaded prolfqua methods and displays labels from the normalization catalogue.
+
 * The web app now offers TIC, median scaling, PQN, RLR, RlrMA and LoessF for normalization previews and differential expression. VSN remains the default.
 
 * The R image bundles the same portal-aware client as Julia. Each app loads its own logos and keeps workspace links and downloads on its own server.

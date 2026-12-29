@@ -48,7 +48,13 @@ validate_contrasts <- function(contrasts) {
   }
 }
 
-normalizations <- c("vsn", "robscale", "robscale_lowcv", "log2", "tic", "median", "pqn", "rlr", "rlrma", "loessf")
+normalization_labels <- c(
+  list(vsn = "VSN", robscale = "Robust scaling", robscale_lowcv = "Robust scaling · low CV", log2 = "Log₂ only"),
+  lapply(prolfquanormalization::normalization_methods(), `[[`, "label")
+)
+# On raw APB input "none" duplicates log2. Reference and offset corrections need extra inputs.
+normalizations <- setdiff(prolfqua::list_normalization_methods(), c("none", "center_to_reference", "subtract_offsets"))
+normalizations <- normalizations[order(normalizations != "vsn")]
 
 validate_preview <- function(input, root) {
   validate_samples(input$samples, root)

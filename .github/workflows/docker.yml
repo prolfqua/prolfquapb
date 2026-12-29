@@ -53,7 +53,8 @@ jobs:
           grep -q /prolfqua/assets/ index.html
           curl -fsS "$url/api/capabilities" | jq -e '
             .apiVersion == 1 and .backend == "r" and .features.dea and
-            .normalizations == ["vsn", "robscale", "robscale_lowcv", "log2", "tic", "median", "pqn", "rlr", "rlrma", "loessf"]'
+            .normalizations[0] == "vsn" and (.normalizations | index("pqn") != null) and
+            . as $caps | all(.normalizations[]; $caps.normalizationLabels[.] | type == "string")'
           curl -fsS "$url/api/examples" | jq -e 'type == "array"'
           curl -fsS "$url/api/methods" | jq -e 'any(.[]; .name == "lm_impute")'
       - uses: docker/login-action@v3

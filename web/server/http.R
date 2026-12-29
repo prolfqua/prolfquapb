@@ -141,6 +141,7 @@ make_api <- function(base, port) {
     backend = "r",
     version = as.character(utils::packageVersion("prolfquapb")),
     normalizations = as.list(normalizations),
+    normalizationLabels = normalization_labels,
     annotationFormats = as.list(annotation_formats),
     features = list(annotation = TRUE, normalization = TRUE, dea = TRUE, export = TRUE, upload = TRUE)
   )

@@ -129,6 +129,17 @@ test_that("variability uses measured replicates and the sample standard deviatio
 source("server/examples.R")
 
 source("server/validation.R")
+
+test_that("web normalization uses the loaded methods that accept raw APB input alone", {
+  expect_identical(normalizations[1], "vsn")
+  excluded <- c("none", "center_to_reference", "subtract_offsets")
+  expect_setequal(normalizations, setdiff(prolfqua::list_normalization_methods(), excluded))
+  for (name in names(prolfquanormalization::normalization_methods())) {
+    expect_true(name %in% normalizations)
+    expect_identical(normalization_labels[[name]], prolfquanormalization::normalization_methods()[[name]]$label)
+  }
+})
+
 test_that("only indexed public results are prepared, outside private workspaces", {
   root <- withr::local_tempdir()
   entry <- list(id = "pb_01", studio = "artifacts/run/revision/scored.h5mu")

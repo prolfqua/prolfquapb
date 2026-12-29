@@ -1,13 +1,11 @@
 suppressPackageStartupMessages({
   library(prolfquapb)
-  library(prolfquanormalization)
   library(plumber2)
 })
 source("inspect.R")
 source("server/analysis.R")
 source("server/archive.R")
 source("server/validation.R")
-stopifnot(all(normalizations %in% prolfqua::list_normalization_methods()))
 source("server/store.R")
 source("server/examples.R")
 source("server/http.R")

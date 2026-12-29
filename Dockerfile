@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 FROM scratch AS ui
-ADD web/ui/prolfquapb-web-0.1.5.tgz /ui/
+ADD web/ui/prolfquapb-web-0.1.6.tgz /ui/
 
 FROM rocker/r2u:noble@sha256:cba79a1ae43bc489581624a88d70944e33038b7997c6d58776fc41073c275360 AS runtime-deps
 ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
@@ -38,7 +38,7 @@ RUN --mount=from=uv,source=/uv,target=/bin/uv \
 FROM runtime-deps AS app
 ARG APBCATALOGR_REV=2822acf634cf179c00272e82aa947249ed6fc1f2
 ARG PROLFQUA_REV=3e2c10e19cc68911b25e31c954ae546e175d738d
-ARG PROLFQUANORMALIZATION_REV=1b7ca5eb8b875611e2efd96d9842e2177d266f3e
+ARG PROLFQUANORMALIZATION_REV=d909cd8e4a9d0cb8a5a580b2c7a8d2e3786ff08f
 ARG EXPLOREDE_REV=39bad967aaa1abbdf7350d0fe9a7403f7f09175b
 LABEL org.prolfqua.apbcatalogr.revision=$APBCATALOGR_REV \
       org.prolfqua.prolfqua.revision=$PROLFQUA_REV \
